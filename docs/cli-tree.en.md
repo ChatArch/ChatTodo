@@ -2,18 +2,25 @@
 
 ```text
 chattodo
-├── --help        # Show help
-├── --version     # Print package version
-├── --tree        # Print the registered command tree
-└── --tree-brief  # Print the tree without parameter signatures
+├── --help
+├── --version
+├── --tree
+├── --tree-brief
+├── init
+├── ingest
+├── list
+├── score
+├── clarify
+├── answer
+├── confirm
+├── route-existing
+├── route-autotask
+├── claim
+├── finish
+└── tree-summary
 ```
 
-There are no task-management subcommands. Use the [Python API](interface-tree.md) for task data, or ChatSite's `chatsite todo serve` for the Web workbench.
-
-```bash
-chattodo --version
-chattodo --tree
-chattodo --tree-brief
-```
-
-ChatStyle renders the actual Click registry. The full tree includes parameter signatures; the brief tree omits them.
+Business commands operate on the local `TodoStore`. Source proposals begin in
+review state. Clarification and owner confirmation stay explicit. `claim`
+only takes explicitly scheduled agent work. The public CLI does not start a
+Web service or install a scheduler.

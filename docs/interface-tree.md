@@ -1,50 +1,39 @@
 # Python 接口树
 
+## BoardStore
+
 ```text
 chattodo.board
-├── BoardError          # code / message / status
-├── validate_nodes      # 验证并规范化任务森林
-├── apply_operations    # 纯函数原子操作预览
-└── BoardStore          # SQLite 领域存储
+├── BoardError
+├── validate_nodes
+├── apply_operations
+└── BoardStore
     ├── create / list / get
     ├── mutate / undo / history
     ├── save_view
     └── delete
 ```
 
-## 最小示例
+## TodoStore
 
-```python
-from uuid import uuid4
-from chatenv import get_paths
-from chattodo.board import BoardStore
-
-store = BoardStore(get_paths().home_dir / "chattodo" / "boards.sqlite3")
-owner = "example-user"  # 接入方已验证的身份
-board = store.create(owner, title="项目构思")
-root = board["nodes"][0]["id"]
-result = store.mutate(board["id"], owner, board["revision"], uuid4().hex, [
-    {"op": "create", "node": {"id": uuid4().hex, "parent_id": root,
-     "title": "一个方向", "body": "", "status": "pending", "order": 0}}
-])
-current = store.get(board["id"], owner)
-current["view"]["pan"]["x"] = 24
-store.save_view(current["id"], owner, current["view"],
-                view_revision=current["view_revision"])
+```text
+chattodo.store
+└── TodoStore
+    ├── ingest / list / run_cycle
+    ├── score / suggest_trash / confirm_trash / restore
+    ├── clarify / answer / confirm
+    ├── route_existing / route_new_autotask
+    ├── claim_due / finish
+    ├── merge
+    └── tree_summary
 ```
 
-## 持久化接口
+`TodoStore` stores canonical local Todo state and events. It records source,
+raw text, project, thread, route, result and version. It does not authenticate
+users or call a model, website, scheduler or Codex desktop.
 
-| 方法 | 参数 |
-|---|---|
-| `create` | `owner, title="我的任务树", nodes=None` |
-| `list` | `owner` |
-| `get` / `history` | `board_id, owner` |
-| `mutate` | `board_id, owner, revision, request_id, operations, *, actor="user", confirm_destructive=False` |
-| `undo` | `board_id, owner, revision, request_id` |
-| `save_view` | `board_id, owner, view, view_revision=None` |
-| `delete` | `board_id, owner, revision, *, confirm=False` |
+## Release checks
 
-`mutate` 和 `undo` 返回画布与变更回执；`get` 返回独立的语义及视图版本。`save_view` 可选版本参数兼容旧的进程内调用，并发客户端必须传入读取时版本。通过 `BoardError` 的结构化字段处理错误。
-
-不要让不可信浏览器输入决定 owner，不要通过 SQL 绕过验证和版本。
+Every public interface has isolated tests. The release candidate must also run
+the real installed `chattodo --version`, `--tree`, `--tree-brief`, package build,
+`twine check`, strict MkDocs build and a clean-install smoke test.

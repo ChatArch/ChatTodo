@@ -48,3 +48,21 @@ store.save_view(current["id"], owner, current["view"],
 `mutate` and `undo` return the board and change receipt. `get` includes separate semantic and view revisions. The optional view version supports older in-process callers; concurrent clients must always supply the read version. Handle errors through `BoardError`'s structured fields.
 
 Do not let untrusted browser input choose the owner or bypass validation through SQL.
+
+## TodoStore
+
+```text
+chattodo.store
+└── TodoStore
+    ├── ingest / list / run_cycle
+    ├── score / suggest_trash / confirm_trash / restore
+    ├── clarify / answer / confirm
+    ├── route_existing / route_new_autotask
+    ├── claim_due / finish
+    ├── merge
+    └── tree_summary
+```
+
+`TodoStore` keeps local source metadata, raw text, review state, project/thread
+routes and execution receipts. It does not authenticate users or call a model,
+website, scheduler or Codex Desktop.
