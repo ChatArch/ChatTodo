@@ -1,6 +1,6 @@
-# ChatTodo
+# ChatTodo 0.2.0
 
-A **Python task-forest domain library** for planning and brainstorming. Human and model proposals share the same validated, atomically persisted node data.
+A **Python Todo domain library** for planning, review and execution receipts. Version 0.2.0 keeps the validated task forest and adds the TodoStore review flow.
 
 <div class="grid cards" markdown>
 
@@ -25,7 +25,7 @@ A **Python task-forest domain library** for planning and brainstorming. Human an
 ## Install
 
 ```bash
-pip install "ChatTodo>=0.1.0,<0.2.0"
+pip install "ChatTodo>=0.2.0,<0.3.0"
 chattodo --version
 chattodo --tree
 ```
@@ -34,7 +34,8 @@ chattodo --tree
 |---|---|
 | Brainstorm with titles alone | Leave node `body` empty |
 | Persist tasks in a backend | `BoardStore` |
+| Review and route Todo proposals | `TodoStore` |
 | Preview or validate mutations | `validate_nodes` / `apply_operations` |
 | Browser and model collaboration | Install `ChatSite[todo]` |
 
-ChatTodo does not own login, HTTP, model calls or external execution. Discussion is not evidence that a task has been implemented.
+ChatTodo does not own login, HTTP, model calls or external execution. ChatSite, ChatBili and Codex Desktop integrations remain adapter boundaries.

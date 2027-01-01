@@ -1,6 +1,6 @@
-# ChatTodo
+# ChatTodo 0.2.0
 
-用于项目规划与思维发散的 **Python 任务树领域库**。人和模型可基于同一份节点数据提出变更，由领域层验证后原子保存。
+用于项目规划与 Todo 审核流程的 **Python 领域库**。0.2.0 保留 0.1.0 的有序任务树和原子变更，并增加 TodoStore 的来源、审核、澄清、确认、路由和执行回执。
 
 <div class="grid cards" markdown>
 
@@ -25,7 +25,7 @@
 ## 安装
 
 ```bash
-pip install "ChatTodo>=0.1.0,<0.2.0"
+pip install "ChatTodo>=0.2.0,<0.3.0"
 chattodo --version
 chattodo --tree
 ```
@@ -34,7 +34,8 @@ chattodo --tree
 |---|---|
 | 只写标题构思 | 节点 `body` 留空 |
 | 后端管理任务 | `BoardStore` |
+| Todo 来源与审核 | `TodoStore` |
 | 预览或校验变更 | `validate_nodes` / `apply_operations` |
 | 浏览器与模型协作 | 安装 `ChatSite[todo]` |
 
-ChatTodo 不负责登录、HTTP、模型调用或外部任务执行，不将讨论结果自动标记为已实施。
+ChatTodo 不负责登录、HTTP、模型调用或外部任务执行。它不会把讨论结果自动标记为已实施。ChatBili bridge、ChatSite 网站和生产调度仍属于适配层。

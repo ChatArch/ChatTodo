@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ChatTodo"
 dynamic = ["version"]
-description = "Validated persistent task trees and atomic operations for collaborative planning."
+description = "Validated task trees and canonical Todo review, routing and execution receipt APIs."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

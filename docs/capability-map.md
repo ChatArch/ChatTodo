@@ -1,26 +1,25 @@
 # 能力地图
 
-| 领域能力 | 接口 | 边界 |
-|---|---|---|
-| 有序任务森林 | `validate_nodes` | 多根、稳定 ID、父子关系、同级顺序 |
-| 原子语义变更 | `apply_operations` / `BoardStore.mutate` | create/update/move/delete，整批验证后保存 |
-| 持久化与身份隔离 | `BoardStore` | 调用者传入可信 owner，不是登录系统 |
-| 并发与幂等 | `revision` / `request_id` | 旧版本拒绝，同一 ID 绑定同一完整输入 |
-| 独立视图状态 | `save_view` / `view_revision` | 并发客户端传读取时版本，防止静默覆盖 |
-| 审计与恢复 | `history` / `undo` | 实际变更回执和节点快照，无变化不伪造变更 |
+ChatTodo 0.2.0 是领域包。它提供本地状态、验证、审核路由和回执 API，接入方负责登录、模型、网站和调度。
 
-## 节点契约
+| 能力 | 状态 | 说明 |
+| --- | --- | --- |
+| 有序任务森林 | 已实现 | `BoardStore`、`validate_nodes` 和 `apply_operations` 支持父子关系、排序、原子操作、版本和撤销。 |
+| BoardStore 持久化 | 已实现 | owner 隔离、SQLite 私有路径、request_id 幂等、history、undo 和 view_revision。 |
+| canonical Todo 流程 | 已实现 | `TodoStore` 支持 voice、note、tree、ChatBili feedback 和 manual 来源，review、澄清、确认、排期、claim、finish 和 Tree 汇总。 |
+| 注意力筛选 | 已实现 | `TodoStore.score` 记录辅助评分，`suggest_trash`、`confirm_trash` 和 `restore` 保留用户确认与恢复边界。 |
+| 已有节点与 AutoTask 路由 | 已实现 | `route_existing` 保存 project/thread，`route_new_autotask` 生成稳定线程标识。两者都需要 Todo owner 先确认。 |
+| CLI | 已实现 | `init`、`ingest`、`list`、`score`、`clarify`、`answer`、`confirm`、路由、`claim`、`finish` 和 `tree-summary`。 |
+| 网站和模型适配 | 适配层 | ChatLogin、ChatTodo 网站、ChatBili bridge、模型调用和生产调度不在公共包内。 |
 
-`id / parent_id / title / status / body / order`。根的 `parent_id` 为 null，正文为可留空的 Markdown。状态为 `pending / in_progress / completed / cancelled`。
+## 安全边界
 
-最多 2000 节点、64 层、每批 50 操作；标题非空且最多 200 字符，正文最多 128 KiB。拒绝未知字段、重复 ID、环、孤儿和非法类型。
+- TodoStore 只接受调用方传入的 owner 字符串。它不是登录系统。
+- review、澄清和 Trash proposal 不会自动变成执行授权。
+- `confirm`、路由、Trash 确认和恢复要求同一 Todo owner。
+- 模型输出、网站反馈和其他用户输入不能直接调用 worker。
+- 公共包不读取凭据，不启动网络连接，不创建定时任务，不上传数据。
 
-## 安全与恢复
+## 版本边界
 
-- 验证后提交，失败不留下部分更新；删除需明确确认。
-- 未知网络结果不代表写入失败；重放必须保留原请求 ID 和完整输入。
-- 幂等回执及审计记录有保留窗口，不是永久外部账本；撤销快照与该窗口分开维护。
-- SQLite 使用私有目录／文件；在线备份使用 SQLite backup API。
-- 接入方保留画布和节点 ID，并维护自己的外部身份映射。
-
-登录、模型、浏览器对话及跨数据库删除清理由 ChatSite 管理。直接调用 `BoardStore.delete` 不会清理 ChatSite 的会话数据库。
+PyPI 和远端 main 已有 ChatTodo 0.1.0 task-forest 版本。0.2.0 在兼容 BoardStore 的基础上增加 TodoStore 领域 API。私有网站适配和运行部署保持单独版本与回滚记录。

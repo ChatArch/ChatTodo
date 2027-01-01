@@ -1,5 +1,8 @@
-"""ChatTodo package."""
+"""ChatTodo public local Todo domain package."""
 
-__all__ = ["__version__"]
+from .board import BoardStore
+from .store import TodoStore
 
-__version__ = "0.1.0"
+__all__ = ["BoardStore", "TodoStore", "__version__"]
+
+__version__ = "0.2.0"
